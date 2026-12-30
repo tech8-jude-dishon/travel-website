@@ -385,4 +385,9 @@
   .s2-car-dots span { width: 5px; height: 5px; }
   .s2-avatars > span { width: 30px; height: 30px; }
   .s2-rev-score { font-size: 12px; }
+  /* phones: destination cards and the adventure card centred */
+  .s2-card-body { align-items: center; text-align: center; }
+  .s2-card-meta { justify-content: center; }
+  .s2-news-copy { text-align: center; }
+  .s2-news-copy p { margin-left: auto; margin-right: auto; }
 }

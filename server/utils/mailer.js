@@ -229,7 +229,39 @@ const sendAdminPackageEnquiryNotification = async ({ name, email, phone, package
   });
 };
 
+// ════════════════════════════════════════════════════════════════
+// 5. Popup Lead ("Get a call back") — notification to ADMIN
+// ════════════════════════════════════════════════════════════════
+const sendAdminPopupLeadNotification = async ({ name, email, phone, source_page }) => {
+  const submittedAt = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+  const html = wrapHtml(`
+    <h2 style="margin:0 0 8px;color:#1B2534;font-size:20px;">📞 New Call Back Request</h2>
+    <p style="margin:0 0 24px;color:#64748b;font-size:15px;">A customer has submitted the "Get the best travel deals" popup form.</p>
+
+    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:24px;">
+      <p style="margin:0 0 16px;font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:1px;">Customer Details</p>
+      <table cellpadding="0" cellspacing="0" width="100%">
+        ${row('Name', escapeHtml(name))}
+        ${row('Phone', escapeHtml(phone))}
+        ${row('Email', escapeHtml(email))}
+        ${row('Submitted From', escapeHtml(source_page))}
+        ${row('Submitted At', `${submittedAt} (IST)`)}
+      </table>
+    </div>
+  `);
+
+  return resend.emails.send({
+    from: FROM,
+    to: ADMIN_EMAIL,
+    ...(ADMIN_CC.length ? { cc: ADMIN_CC } : {}),
+    replyTo: email,
+    subject: `📞 Call Back Request: ${name.replace(/\s+/g, ' ')}`,
+    html,
+  });
+};
+
 module.exports = {
+  sendAdminPopupLeadNotification,
   sendUserEnquiryConfirmation,
   sendAdminEnquiryNotification,
   sendUserPackageEnquiryConfirmation,

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight, Award, Check, ChevronDown, Clock, Plane, Smile, Star, Users, Globe2, ChevronLeft, ChevronRight,
 } from 'lucide-react';
-import { servicePath } from '../data/winterPackages';
+import { servicePath, WINTER_PACKAGES } from '../data/winterPackages';
 import { getWhatsAppLink } from '../utils/whatsapp';
 import './Service2Page.css';
 
@@ -11,18 +11,21 @@ import './Service2Page.css';
 
 const IMG = '/images/s2/';
 
+// nights / days of the package each card links to, e.g. "4N / 5D"
+const duration = (id: string) => { const p = WINTER_PACKAGES.find(x => x.id === id); return p ? `${p.nights}N / ${p.days}D` : ''; };
+
 const CARDS = [
-  { id: 'sikkim', title: 'Sikkim + Darjeeling', sub: 'Tea gardens & Himalayan views', days: '5–7 Days', who: 'Couple / Family', img: IMG + 'card-sikkim-v2.webp', w: 1055, h: 725, alt: 'Golden Buddha statue at Buddha Park, Ravangla, above misty forested hills in Sikkim' },
-  { id: 'rajasthan', title: 'Rajasthan', sub: 'Royal heritage & desert trails', days: '5–8 Days', who: 'Couple / Family', img: IMG + 'card-rajasthan-new.webp', w: 1055, h: 725, alt: 'Travellers on a camel safari across the Thar desert dunes at sunset, Rajasthan' },
-  { id: 'uttarakhand', title: 'Uttarakhand', sub: 'Hill lakes & jungle safaris', days: '5–7 Days', who: 'Family / Group', img: IMG + 'card-uttarakhand-hd.webp', w: 1164, h: 800, alt: 'Rowing boats on Naini Lake below the Nainital hills, Uttarakhand', credit: 'Praveen Singh Bisht, CC BY 2.0' },
-  { id: 'kashmir', title: 'Kashmir', sub: 'Houseboats & snowy valleys', days: '4–6 Days', who: 'Couple / Family', img: IMG + 'card-kashmir-new.webp', w: 1055, h: 725, alt: 'Red gondola cable car above snowy pine forests and the Himalayas, Gulmarg, Kashmir' },
-  { id: 'himachal', title: 'Himachal', sub: 'Hill stations & snow peaks', days: '5–7 Days', who: 'Family / Group', img: IMG + 'card-himachal-hd.webp', w: 1200, h: 825, alt: 'Snow-covered Himalayan peaks near Manali, Himachal Pradesh', credit: 'Aayugoyal, CC BY-SA 4.0' },
-  { id: 'andaman', title: 'Andaman', sub: 'Turquoise waters & island escapes', days: '4–6 Days', who: 'Family / Group', img: IMG + 'card-andaman-v2.webp', w: 1055, h: 725, alt: 'Couple in white linen relaxing on a white sand beach beside clear turquoise water, Andaman' },
+  { id: 'sikkim', title: 'Sikkim + Darjeeling', sub: 'Tea gardens & Himalayan views', who: 'Couple / Family', img: IMG + 'card-sikkim-v2.webp', w: 1055, h: 725, alt: 'Golden Buddha statue at Buddha Park, Ravangla, above misty forested hills in Sikkim' },
+  { id: 'andaman', title: 'Andaman', sub: 'Turquoise waters & island escapes', who: 'Family / Group', img: IMG + 'card-andaman-v2.webp', w: 1055, h: 725, alt: 'Couple in white linen relaxing on a white sand beach beside clear turquoise water, Andaman' },
+  { id: 'rajasthan', title: 'Rajasthan', sub: 'Royal heritage & desert trails', who: 'Couple / Family', img: IMG + 'card-rajasthan-new.webp', w: 1055, h: 725, alt: 'Travellers on a camel safari across the Thar desert dunes at sunset, Rajasthan' },
+  { id: 'uttarakhand', title: 'Uttarakhand', sub: 'Hill lakes & jungle safaris', who: 'Family / Group', img: IMG + 'card-uttarakhand-hd.webp', w: 1164, h: 800, alt: 'Rowing boats on Naini Lake below the Nainital hills, Uttarakhand', credit: 'Praveen Singh Bisht, CC BY 2.0' },
+  { id: 'kashmir', title: 'Kashmir', sub: 'Houseboats & snowy valleys', who: 'Couple / Family', img: IMG + 'card-kashmir-new.webp', w: 1055, h: 725, alt: 'Red gondola cable car above snowy pine forests and the Himalayas, Gulmarg, Kashmir' },
+  { id: 'himachal', title: 'Himachal', sub: 'Hill stations & snow peaks', who: 'Family / Group', img: IMG + 'card-himachal-hd.webp', w: 1200, h: 825, alt: 'Snow-covered Himalayan peaks near Manali, Himachal Pradesh', credit: 'Aayugoyal, CC BY-SA 4.0' },
 ];
 
 const STATS = [
   { n: 5000, suffix: '+', label: 'Trips completed', Icon: Plane },
-  { n: 10000, suffix: '+', label: 'Happy customers', Icon: Smile },
+  { n: 100000, suffix: '+', label: 'Happy customers', Icon: Smile },
   { n: 12, suffix: '+', label: 'Years of experience', Icon: Award },
   { n: 50, suffix: '+', label: 'Destinations', Icon: Globe2 },
 ];
@@ -252,7 +255,7 @@ const CarouselNav: React.FC<{ what: string; i: number; last: number; go: (d: num
   </div>
 );
 
-const Destinations: React.FC = () => {
+const Destinations: React.FC<{ onBookClick: () => void }> = ({ onBookClick }) => {
   const { per, i, last, go, viewProps } = useCarousel(CARDS.length);
 
   return (
@@ -269,20 +272,21 @@ const Destinations: React.FC = () => {
                 const shown = k >= i && k < i + per;
                 return (
                   <li key={c.id} aria-hidden={!shown || undefined}>
-                    <Link to={servicePath(c.id)} className="s2-card" draggable={false} tabIndex={shown ? undefined : -1}>
-                      <span className="s2-card-img">
+                    {/* photo and title open the package page; Book Now opens the enquiry form */}
+                    <div className="s2-card">
+                      <Link to={servicePath(c.id)} className="s2-card-img" draggable={false} tabIndex={shown ? undefined : -1}>
                         <img src={c.img} alt={c.alt} loading="lazy" draggable={false} width={c.w} height={c.h} />
-                      </span>
+                      </Link>
                       <span className="s2-card-body">
-                        <span className="s2-card-t">{c.title}</span>
+                        <Link to={servicePath(c.id)} className="s2-card-t" draggable={false} tabIndex={-1}>{c.title}</Link>
                         <span className="s2-card-s">{c.sub}</span>
                         <span className="s2-card-meta">
-                          <span><Clock size={16} aria-hidden="true" />{c.days}</span>
+                          <span><Clock size={16} aria-hidden="true" />{duration(c.id)}</span>
                           <span><Users size={16} aria-hidden="true" />{c.who}</span>
                         </span>
-                        <span className="s2-btn s2-btn-sm">Book Now <ArrowRight size={16} aria-hidden="true" /></span>
+                        <button type="button" className="s2-btn s2-btn-sm" onClick={onBookClick} tabIndex={shown ? undefined : -1}>Book Now <ArrowRight size={16} aria-hidden="true" /></button>
                       </span>
-                    </Link>
+                    </div>
                   </li>
                 );
               })}
@@ -424,7 +428,7 @@ const Service2Page: React.FC<{ onBookClick: () => void }> = ({ onBookClick }) =>
       {/* App.tsx already wraps routes in <main> */}
       <div className="s2-main">
         <Hero onBookClick={onBookClick} />
-        <Destinations />
+        <Destinations onBookClick={onBookClick} />
         <Trust />
         <Reviews />
         <Faq />

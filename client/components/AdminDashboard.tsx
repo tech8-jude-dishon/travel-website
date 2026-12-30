@@ -255,8 +255,6 @@ const AdminDashboard: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   };
 
   // Auth Form State
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
-  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -378,15 +376,9 @@ const AdminDashboard: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     setIsLoading(true);
 
     try {
-      if (mode === 'login') {
-        await auth.signInWithPassword(email.trim(), password);
-        // AuthContext will pick up the new token and reload profile
-        window.location.reload();
-      } else {
-        if (!fullName.trim()) throw new Error("Full name is required for registration.");
-        await auth.signUp(email.trim(), password, fullName.trim());
-        window.location.reload();
-      }
+      await auth.signInWithPassword(email.trim(), password);
+      // AuthContext will pick up the new token and reload profile
+      window.location.reload();
     } catch (err: any) {
       setError(err.message || 'Authentication error.');
     } finally {
@@ -482,7 +474,7 @@ const AdminDashboard: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     );
   }
 
-  // --- LOGIN / SIGNUP VIEW ---
+  // --- LOGIN VIEW ---
   if (!profile) {
     return (
       <div className="min-h-screen bg-brand-bg flex items-center justify-center px-6 py-12">
@@ -493,36 +485,7 @@ const AdminDashboard: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             <p className="text-brand-dark/40 text-[9px] font-bold uppercase tracking-[0.2em] mt-2">Authorized Personnel Only</p>
           </div>
 
-          {/* Tab Switcher */}
-          <div className="flex bg-brand-bg p-1.5 rounded-2xl mb-8">
-            <button
-              onClick={() => { setMode('login'); setError(''); }}
-              className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all ${mode === 'login' ? 'bg-white text-brand-dark shadow-sm' : 'text-brand-dark/30 hover:text-brand-dark'}`}
-            >
-              Login
-            </button>
-            <button
-              onClick={() => { setMode('signup'); setError(''); }}
-              className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest rounded-xl transition-all ${mode === 'signup' ? 'bg-white text-brand-dark shadow-sm' : 'text-brand-dark/30 hover:text-brand-dark'}`}
-            >
-              Register
-            </button>
-          </div>
-
           <form onSubmit={handleAuthAction} className="space-y-4">
-            {mode === 'signup' && (
-              <div className="space-y-1 animate-fade-in-down">
-                <label className="text-[9px] font-bold text-[#8E95A5] uppercase tracking-widest ml-1">Full Name</label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Siddhartha Ghosh"
-                  className="w-full bg-[#FFF8F1] rounded-2xl px-6 py-4 text-brand-dark outline-none border border-transparent focus:border-brand-gold/30 transition-all font-medium text-sm"
-                  required={mode === 'signup'}
-                />
-              </div>
-            )}
             <div className="space-y-1">
               <label className="text-[9px] font-bold text-[#8E95A5] uppercase tracking-widest ml-1">Work Email</label>
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@globalconnect.travel" className="w-full bg-[#FFF8F1] rounded-2xl px-6 py-4 text-brand-dark outline-none border border-transparent focus:border-brand-gold/30 transition-all font-medium text-sm" required />
@@ -544,7 +507,7 @@ const AdminDashboard: React.FC<{ onBack: () => void }> = ({ onBack }) => {
             )}
 
             <button type="submit" disabled={isLoading} className="w-full bg-brand-dark text-white py-5 rounded-2xl font-bold text-[11px] uppercase tracking-widest hover:bg-brand-gold transition-colors shadow-xl disabled:opacity-50 group mt-2">
-              {isLoading ? 'Processing...' : mode === 'login' ? 'Authorize Access' : 'Create Admin Manager Account'}
+              {isLoading ? 'Processing...' : 'Authorize Access'}
             </button>
           </form>
 

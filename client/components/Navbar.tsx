@@ -38,13 +38,13 @@ const Navbar: React.FC<NavbarProps> = ({ onBookClick, onNavigate }) => {
   // India's dropdown: India Tours, the services overview, then the winter package pages
   const indiaMenu = [
     { label: 'India Tours', path: '/india-tours' },
-    { label: 'All Destinations', path: '/service1' },
+    { label: 'All Destinations', path: '/service2' },
     ...WINTER_PACKAGES.map((p) => ({ label: p.tab, path: servicePath(p.id) })),
   ];
 
   const isItemActive = (path: string) =>
     path === '/india-tours'
-      ? location.pathname.startsWith('/india-tours') || location.pathname.startsWith('/services') || location.pathname === '/service1'
+      ? location.pathname.startsWith('/india-tours') || location.pathname.startsWith('/services') || location.pathname === '/service2'
       : location.pathname === path;
 
   // `external` items are full URLs on partner sites and open in a new tab

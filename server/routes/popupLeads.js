@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const db = require('../db');
 const { verifyToken } = require('../middleware/auth');
+const { sendAdminPopupLeadNotification } = require('../utils/mailer');
 
 const router = express.Router();
 
@@ -77,6 +78,15 @@ router.post('/', async (req, res) => {
       'INSERT INTO popup_leads (name, phone, email, source_page, client_token) VALUES (?, ?, ?, ?, ?)',
       [name.slice(0, 255), phone.slice(0, 50), email.slice(0, 255), source_page || null, client_token]
     );
+    // Fire-and-forget: the lead is already saved, so a mail failure must not fail the request.
+    // Resend reports API errors in the result instead of throwing.
+    sendAdminPopupLeadNotification({ name, phone, email, source_page })
+      .then(r => {
+        if (r.error) console.error('Popup lead email error:', JSON.stringify(r.error));
+        else console.log('Popup lead email sent:', r.data && r.data.id);
+      })
+      .catch(e => console.error('Popup lead email error:', e.message));
+
     res.status(201).json({ message: 'Lead submitted successfully.', client_token });
   } catch (err) {
     console.error(err);

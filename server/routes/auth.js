@@ -48,45 +48,33 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// POST /api/auth/register
-router.post('/register', async (req, res) => {
+// POST /api/auth/register  (active admins only) - create another admin account
+router.post('/register', verifyToken, async (req, res) => {
   const { email, password, full_name } = req.body;
   if (!email || !password || !full_name) return res.status(400).json({ error: 'Email, password and full name are required.' });
 
   try {
+    const [callers] = await db.query('SELECT status FROM admins WHERE id = ?', [req.user.id]);
+    if (callers.length === 0 || callers[0].status !== 'active') {
+      return res.status(403).json({ error: 'Only an active admin can create accounts.' });
+    }
+
+    const [existing] = await db.query('SELECT id FROM users WHERE email = ?', [email.trim()]);
+    if (existing.length > 0) return res.status(409).json({ error: 'An account with this email already exists.' });
+
     const id = uuidv4();
     const password_hash = await bcrypt.hash(password, 10);
-
-    // Upsert into users table
     await db.query(
-      'INSERT INTO users (id, email, full_name, password_hash) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE full_name = VALUES(full_name)',
+      'INSERT INTO users (id, email, full_name, password_hash) VALUES (?, ?, ?, ?)',
       [id, email.trim(), full_name.trim(), password_hash]
     );
-
-    // Get the actual user id (in case email already existed)
-    const [users] = await db.query('SELECT id FROM users WHERE email = ?', [email.trim()]);
-    const userId = users[0].id;
-
-    // Upsert into admins table
     await db.query(
-      'INSERT INTO admins (id, email, full_name, role, status) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE full_name = VALUES(full_name)',
-      [userId, email.trim(), full_name.trim(), 'admin', 'active']
+      'INSERT INTO admins (id, email, full_name, role, status) VALUES (?, ?, ?, ?, ?)',
+      [id, email.trim(), full_name.trim(), 'admin', 'active']
     );
 
-    // Generate JWT
-    const token = jwt.sign(
-      { id: userId, email: email.trim(), role: 'admin' },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    const [admins] = await db.query('SELECT * FROM admins WHERE id = ?', [userId]);
-
-    res.json({
-      token,
-      user: { id: userId, email: email.trim(), full_name: full_name.trim() },
-      profile: admins[0]
-    });
+    // No token here: the new admin signs in with their own password.
+    res.status(201).json({ message: 'Admin account created.' });
   } catch (err) {
     console.error('Register error:', err);
     if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'An account with this email already exists.' });

@@ -74,15 +74,6 @@ export const auth = {
     return data;
   },
 
-  async signUp(email: string, password: string, full_name: string) {
-    const data = await apiFetch<{ token: string; user: any; profile: any }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ email, password, full_name }),
-    });
-    setToken(data.token);
-    return data;
-  },
-
   async signOut() {
     removeToken();
   },
